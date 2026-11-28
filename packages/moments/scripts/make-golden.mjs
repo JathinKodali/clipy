@@ -455,6 +455,22 @@ const cases = [];
 }
 
 // ---------------------------------------------------------------------------
+// 13. A scroll outside the recorded screen must not bridge two visible bursts.
+{
+  const r = recorder();
+  r.scroll(100, 150, 360, 225, -4);
+  r.scroll(1050, 1050, 720, 450, 8); // Exactly 900 ms later; the first burst now nets to zero.
+  r.scroll(1500, 1500, -100, 225, 40); // Outside SCREEN.
+  r.scroll(1951, 2001, 1080, 675, 4); // 901 ms since the last visible event: a new burst.
+  cases.push({
+    name: "scroll-burst-boundary",
+    description: "Visible scrolls 900 ms apart cluster; 901 ms starts a new burst despite an intervening off-screen scroll.",
+    input: input({ durationMs: 3000, transcript: utterance(1800, 600, "scroll down here"), ...r.done(), capture: SCREEN }),
+    cues: [{ timestamp_ms: 1951, reason: "Shows the lower section." }],
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Running.
 
 /** planLocalMoments' rules-only path, with a capture timeline passed to the detector. */
